@@ -1,0 +1,16 @@
+[component]
+name = "SigmaOS-dep3changelog"
+tier = 3
+stability = "beta"
+language = "rust"
+description = "dep3changelog-compatible DEP3 patch-header changelog updater (devscripts)"
+upstream = []
+
+[contract]
+provides = ["dep3changelog", "sigmaos-dep3changelog"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test"
+next_milestone = "none"
