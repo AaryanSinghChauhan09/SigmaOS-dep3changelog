@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dep3changelog
 - **Description:** dep3changelog-compatible DEP3 patch-header changelog updater (devscripts)
-- **Implementation:** Rust crate — 2 source file(s), ~642 LOC
+- **Implementation:** Rust — 2 source file(s), ~642 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 0
-- **Last commit:** chore: add tools-sigmaos.sh interconnect script (fleet standard) (2026-12-21)
+- **Last commit:** docs(readme): regenerate — Quick start + What's next sections (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
