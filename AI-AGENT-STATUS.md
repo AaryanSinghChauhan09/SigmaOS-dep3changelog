@@ -11,15 +11,15 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 2 source file(s), ~642 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 0
-- **Last commit:** chore: initialize repository — dep3changelog component scaffold with docs (2026-12-20)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** chore: add tools-sigmaos.sh interconnect script (fleet standard) (2026-12-21)
+- **Working tree:** clean
 
 ## Connection status
 
-- **Origin:** (no origin)
+- **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-dep3changelog.git
 - **Unpushed commits:** 0
-- **Registry:** NOT in COMPONENTS.toml
-- **Interconnect:** **MISSING** `tools-sigmaos.sh`
+- **Registry:** declared in COMPONENTS.toml
+- **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** dep3changelog, sigmaos-dep3changelog
 - **Depends on:** —
 
