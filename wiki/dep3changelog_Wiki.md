@@ -6,7 +6,7 @@ dep3changelog-compatible DEP3 patch-header changelog updater (devscripts)
 
 SigmaOS-dep3changelog is a SigmaOS component. **Language:** rust · **Tier:** 3 · **Stability:** beta
 
-**Provides:** `dep3changelog` `sigmaos-dep3changelog`
+**Provides:** `dep3changelog`, `sigmaos-dep3changelog`
 
 **Depends on:** (none)
 
