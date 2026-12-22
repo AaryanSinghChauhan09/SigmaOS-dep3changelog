@@ -10,8 +10,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Description:** dep3changelog-compatible DEP3 patch-header changelog updater (devscripts)
 - **Implementation:** Rust — 2 source file(s), ~642 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
-- **Tests:** `tests/` present · **CI workflows:** 0
-- **Last commit:** docs(status): add generated What's-next block (maturity + milestone) (2026-12-21)
+- **Tests:** `tests/` present · **CI workflows:** 1
+- **Last commit:** ci: add component-ci workflow (build + test matrix) (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
