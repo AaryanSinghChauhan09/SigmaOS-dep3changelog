@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  dep3changelog  sigmaos-dep3changelog
+- Provides:  `dep3changelog`, `sigmaos-dep3changelog`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
