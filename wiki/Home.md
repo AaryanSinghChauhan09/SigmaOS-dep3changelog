@@ -54,5 +54,5 @@ Debian track (`SigmaOS-pkgs-deb`) can consume it for point-release notes:
 
 - Track Debian `devscripts`/`dep3changelog` stable releases and backport safe header-parsing semantics compatible with SigmaOS identity.
 - Maintain a compatibility matrix: every DEP3 header field and CLI flag vs. the devscripts reference, with byte-identical stdout/stderr/exit-code fidelity notes.
-- Regression watch: run differential tests against the reference devscripts implementation on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Regression watch: run differential tests in CI on every point release; record results in `wiki/Regression-matrix.md`.
 - Research: reproducible patch-header output for deterministic `.deb` source packages across rebuilds.
