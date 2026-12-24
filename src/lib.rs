@@ -12,11 +12,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 fn progname(argv0: &str) -> String {
-    argv0
-        .rsplit('/')
-        .next()
-        .unwrap_or(argv0)
-        .to_string()
+    argv0.rsplit('/').next().unwrap_or(argv0).to_string()
 }
 
 fn usage(prog: &str) -> String {
@@ -38,11 +34,7 @@ fn die_getopt(prog: &str, msg: &str) -> i32 {
         "Usage: {} patch [... patch] [-- [dch options]]",
         prog
     );
-    let _ = writeln!(
-        io::stderr(),
-        "Run {} --help for more details",
-        prog
-    );
+    let _ = writeln!(io::stderr(), "Run {} --help for more details", prog);
     255
 }
 
@@ -55,7 +47,11 @@ fn resolve_long(name: &str) -> Result<&'static str, String> {
     }
     let matches: Vec<&&str> = longs.iter().filter(|l| l.starts_with(name)).collect();
     match matches.len() {
-        1 => Ok(if *matches[0] == "help" { "help" } else { "version" }),
+        1 => Ok(if *matches[0] == "help" {
+            "help"
+        } else {
+            "version"
+        }),
         0 => Err(format!("Unknown option: {}", name)),
         _ => Err(format!(
             "ambiguous option: {} could match {}",
@@ -136,24 +132,15 @@ fn ptrue(s: &Option<Vec<u8>>) -> bool {
     }
 }
 
-/// check_env_utf8: env var must be non-empty and valid UTF-8.
-fn env_utf8(var: &str, prog: &str) -> Option<String> {
+/// check_env_utf8: env var must be non-empty; Perl's decode_utf8 is
+/// lenient (CHECK=0) so malformed input is accepted, never warned.
+fn env_utf8(var: &str, _prog: &str) -> Option<String> {
     let raw = env::var_os(var)?;
     let bytes = os_bytes(&raw);
     if bytes.is_empty() {
         return None;
     }
-    match String::from_utf8(bytes.to_vec()) {
-        Ok(s) => Some(s),
-        Err(_) => {
-            let _ = writeln!(
-                io::stderr(),
-                "{} warning: environment variable {} not UTF-8 encoded; ignoring",
-                prog, var
-            );
-            None
-        }
-    }
+    Some(String::from_utf8_lossy(bytes).into_owned())
 }
 
 #[cfg(unix)]
@@ -228,7 +215,8 @@ fn gecos_fullname(prog: &str) -> String {
                 let _ = writeln!(
                     io::stderr(),
                     "{} warning: passwd full name field for uid {}\nis not UTF-8 encoded; ignoring",
-                    prog, uid_out
+                    prog,
+                    uid_out
                 );
                 String::new()
             }
@@ -241,26 +229,19 @@ fn gecos_fullname(prog: &str) -> String {
 /// per line, naming the byte at the first malformed position.
 /// Patch bytes themselves pass through unchanged (Perl downgrades
 /// Latin-1-range results back to bytes for system()).
-fn utf8_warn_line(line: &[u8], prog: &str, lineno: usize) {
-    if std::str::from_utf8(line).is_ok() {
+fn utf8_warn_line(line: &[u8], prog: &str, lineno: usize, caller: usize) {
+    let Err(e) = std::str::from_utf8(line) else {
         return;
-    }
-    // Find first byte where UTF-8 decoding fails.
-    let i = 0;
-    while i < line.len() {
-        match std::str::from_utf8(&line[i..]) {
-            Ok(_) => return,
-            Err(e) => {
-                let bad = line[i + e.valid_up_to()];
-                let _ = writeln!(
-                    io::stderr(),
-                    "utf8 \"\\x{:02X}\" does not map to Unicode at {} line 126, <PATCH> line {}.",
-                    bad, prog, lineno
-                );
-                return;
-            }
-        }
-    }
+    };
+    let bad = line[e.valid_up_to()];
+    let _ = writeln!(
+        io::stderr(),
+        "utf8 \"\\x{:02X}\" does not map to Unicode at {} line {}, <PATCH> line {}.",
+        bad,
+        prog,
+        caller,
+        lineno
+    );
 }
 
 /// Byte length of a Perl-\s char at position i (ASCII ws or a
@@ -459,30 +440,59 @@ fn parse_patch(path: &str, prog: &str) -> Option<PatchInfo> {
     if bytes.last() == Some(&b'\n') {
         raw_lines.pop();
     }
+    // Perl reports the utf8 warning at the caller line of whichever
+    // regex first scans the line: 142 for lines reaching the field
+    // chain, otherwise the stale cop — 142 right after a field-chain
+    // line, 126 otherwise (and always for line 1).
+    let mut prev_reached = false;
     for raw in raw_lines {
         lineno += 1;
-        utf8_warn_line(raw, prog, lineno);
         let mut line: &[u8] = raw;
-        if !shebang {
+        let first_line = !shebang;
+        if first_line {
             shebang = true;
             if line.starts_with(b"#!") {
                 dpatch = true;
                 shebang = true;
+                utf8_warn_line(raw, prog, lineno, 126);
                 continue;
             }
         }
         if line.starts_with(b"---") {
+            utf8_warn_line(raw, prog, lineno, if prev_reached { 142 } else { 126 });
             break;
         }
         // chomp already done (split on \n; a trailing \r stays).
+        let mut stripped = false;
         if dpatch {
-            if let Some(stripped) = line.strip_prefix(b"# ") {
-                line = stripped;
+            if let Some(s) = line.strip_prefix(b"# ") {
+                line = s;
+                stripped = true;
             }
         }
-        if line.starts_with(b" ") {
+        let reached = !line.starts_with(b" ");
+        // In dpatch mode an unstripped line that still reaches the
+        // field chain reports at the readline caller (126), matching
+        // the failed s/^# // path; stripped lines report 142.
+        let caller = if lineno == 1 {
+            126
+        } else if reached {
+            if dpatch && !stripped {
+                126
+            } else {
+                142
+            }
+        } else if prev_reached {
+            142
+        } else {
+            126
+        };
+        utf8_warn_line(raw, prog, lineno, caller);
+        if !reached {
+            prev_reached = false;
             continue;
         }
+        prev_reached = true;
         // Field regexes — case-sensitive prefixes, unanchored end.
         if let Some(v) = field_value_b(line, &[b"Description", b"Subject"]) {
             info.description = Some(v.to_vec());
@@ -527,9 +537,7 @@ pub fn run(args: &[String], prog: &str) -> i32 {
     // DEBEMAIL "Name <email>" split.
     if let Some(debemail) = envmap.get("DEBEMAIL").cloned() {
         if let Some((name, email)) = split_name_email(&debemail) {
-            envmap
-                .entry("DEBFULLNAME".to_string())
-                .or_insert(name);
+            envmap.entry("DEBFULLNAME".to_string()).or_insert(name);
             envmap.insert("DEBEMAIL".to_string(), email);
         }
     }
@@ -537,9 +545,7 @@ pub fn run(args: &[String], prog: &str) -> i32 {
     if !envmap.contains_key("DEBEMAIL") || !envmap.contains_key("DEBFULLNAME") {
         if let Some(email_raw) = envmap.get("EMAIL").cloned() {
             if let Some((name, email)) = split_name_email(&email_raw) {
-                envmap
-                    .entry("DEBFULLNAME".to_string())
-                    .or_insert(name);
+                envmap.entry("DEBFULLNAME".to_string()).or_insert(name);
                 envmap.insert("EMAIL".to_string(), email);
             }
         }
@@ -580,22 +586,17 @@ pub fn run(args: &[String], prog: &str) -> i32 {
             continue;
         }
         let description = info.description.as_deref().unwrap();
-        // Perl quirk: a description ending in malformed UTF-8 makes
-        // system() emit only "$patch: $description" — all appends drop.
-        let truncated = malformed_tail(description);
+        // Perl quirk: when an interpolated field value ends with
+        // malformed UTF-8, system() emits the changelog only up to the
+        // end of that value's raw bytes — everything appended after
+        // (including literal suffixes of the same append) is dropped.
         let mut changelog: Vec<u8> = Vec::new();
+        let mut trunc_at: Option<usize> = None;
         changelog.extend_from_slice(patch.as_bytes());
         changelog.extend_from_slice(b": ");
         changelog.extend_from_slice(description);
-        if truncated {
-            let _ = Command::new("dch")
-                .arg(os_bytes_vec(&changelog))
-                .args(&dch_args)
-                .stdin(Stdio::inherit())
-                .stdout(Stdio::inherit())
-                .stderr(Stdio::inherit())
-                .status();
-            continue;
+        if malformed_tail(description) {
+            trunc_at = Some(changelog.len());
         }
         if !changelog.ends_with(b".") {
             changelog.push(b'.');
@@ -606,6 +607,9 @@ pub fn run(args: &[String], prog: &str) -> i32 {
             if author != fullname.as_bytes() && author != fullname_email.as_bytes() {
                 changelog.extend_from_slice(b"  Thanks to ");
                 changelog.extend_from_slice(author);
+                if malformed_tail(author) {
+                    trunc_at = Some(changelog.len());
+                }
                 changelog.push(b'.');
             }
         }
@@ -614,6 +618,9 @@ pub fn run(args: &[String], prog: &str) -> i32 {
             if ptrue(&info.debbug) {
                 changelog.extend_from_slice(b": #");
                 changelog.extend_from_slice(info.debbug.as_deref().unwrap());
+                if malformed_tail(info.debbug.as_deref().unwrap()) {
+                    trunc_at = Some(changelog.len());
+                }
             }
             if ptrue(&info.debbug) && ptrue(&info.lpbug) {
                 changelog.push(b',');
@@ -621,8 +628,14 @@ pub fn run(args: &[String], prog: &str) -> i32 {
             if ptrue(&info.lpbug) {
                 changelog.extend_from_slice(b" LP: #");
                 changelog.extend_from_slice(info.lpbug.as_deref().unwrap());
+                if malformed_tail(info.lpbug.as_deref().unwrap()) {
+                    trunc_at = Some(changelog.len());
+                }
             }
             changelog.push(b'.');
+        }
+        if let Some(n) = trunc_at {
+            changelog.truncate(n);
         }
         // system('dch', $changelog, @ARGV) — status ignored.
         let _ = Command::new("dch")
