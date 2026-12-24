@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dep3changelog
 - **Description:** dep3changelog-compatible DEP3 patch-header changelog updater (devscripts)
-- **Implementation:** Rust — 2 source file(s), ~642 LOC + 1 shell script(s), ~78 LOC
+- **Implementation:** Rust — 3 source file(s), ~882 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: declare GPL-3.0-or-later license in manifest (2026-12-23)
+- **Last commit:** feat: byte-faithful dep3changelog port with differential verification (2026-12-24)
 - **Working tree:** clean
 
 ## Connection status
