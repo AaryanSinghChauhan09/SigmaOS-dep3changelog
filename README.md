@@ -2,7 +2,7 @@
 
 - **Description:** dep3changelog-compatible DEP3 patch-header changelog updater (devscripts)
 - **Language:** rust · **Maturity:** Implemented
-- **Implementation:** Rust crate — 2 source file(s), ~642 non-empty LOC
+- **Implementation:** Rust crate — 2 source file(s), ~657 non-empty LOC
 - **Tests:** `tests/` present
 - **Provides:** `dep3changelog`, `sigmaos-dep3changelog`
 
