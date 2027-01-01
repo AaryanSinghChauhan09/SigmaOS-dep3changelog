@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! dep3changelog-compatible DEP3 patch-header changelog updater — a
 //! faithful port of the devscripts Perl script, including Getopt::Long
 //! semantics, Perl truthiness, unanchored field regexes, and the
