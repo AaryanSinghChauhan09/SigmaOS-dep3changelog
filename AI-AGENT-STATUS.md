@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust — 3 source file(s), ~882 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** feat: byte-faithful dep3changelog port with differential verification (2026-12-24)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
 - **Working tree:** clean
 
 ## Connection status
