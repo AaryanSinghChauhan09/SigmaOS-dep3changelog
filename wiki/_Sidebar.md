@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [dep3changelog_Wiki](dep3changelog_Wiki.md) — SigmaOS-dep3changelog Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-dep3changelog — Development Plan
 
 ## Fleet
 
